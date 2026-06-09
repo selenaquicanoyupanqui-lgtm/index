@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ SNEAKER CORE - Sistema Integral de Tienda</title>
+    
+    <!-- Tailwind CSS v4 para Estilos Rápidos, Limpios y Responsivos -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <!-- SweetAlert2 v11 para Ventanas Emergentes y Formularios CRUD Interactivos -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Html5-QRCode para Lectura de Códigos QR usando la Cámara Nativa del Móvil -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #080b11; /* Fondo oscuro deportivo */
+            color: #f3f4f6;
+        }
+        h1, h2, h3, .font-sport {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        /* Personalización de la barra de desplazamiento */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f141c; }
+        ::-webkit-scrollbar-thumb { background: #242f41; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #ff5a00; }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-orange-500 selection:text-white">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR (HEADER SEMÁNTICO) -->
+    <header class="border-b border-gray-900 bg-[#0c1017]/90 backdrop-blur-md sticky top-0 z-50 px-4 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <!-- Logotipo Estilo Marca Deportiva -->
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-orange-600 to-red-500 w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shadow-orange-600/20 transform -rotate-3">
+                    <span class="text-white font-bold font-sport italic text-2xl">S</span>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold uppercase tracking-wider font-sport">SNEAKER<span class="text-orange-500">CORE</span></h1>
+                    <p class="text-[10px] text-gray-500 uppercase tracking-widest font-semibold">Sistema de Control Interno</p>
+                </div>
+            </div>
+            
+            <!-- Botón de Respaldo Global -->
+            <div class="w-full sm:w-auto">
+                <button onclick="descargarBackupJSON()" class="w-full sm:w-auto bg-gray-900 hover:bg-gray-800 text-gray-200 border border-gray-800 hover:border-gray-700 font-medium py-2.5 px-5 rounded-xl text-xs uppercase tracking-wider transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-sm">
+                    📥 Descargar Backup (.json)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR DE LA APLICACIÓN -->
+    <main class="max-w-7xl mx-auto p-4 lg:p-6 space-y-6">
+        
+        <!-- SECCIÓN SUPERIOR: ASISTENCIA QR Y REPORTE RÁPIDO -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6" aria-label="Control de Personal y Asistencias">
+            
+            <!-- TARJETA DEL LECTOR QR -->
+            <div class="bg-[#0c1017] border border-gray-900 rounded-2xl p-5 flex flex-col justify-between shadow-xl">
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="w-2 h-2 rounded-full bg-orange-500 animate-ping"></span>
+                        <h2 class="text-sm font-bold uppercase tracking-wider font-sport text-gray-300">📸 Escáner de Staff (QR)</h2>
+                    </div>
+                    <p class="text-xs text-gray-500 mb-4 leading-relaxed">Abre el visor para registrar la Entrada o Salida. Entrada permitida hasta las 8:30 AM.</p>
+                </div>
+
+                <!-- Contenedor del Visor de la Cámara -->
+                <div class="relative bg-gray-950 rounded-xl overflow-hidden border border-gray-900 flex flex-col items-center justify-center min-h-[200px]">
+                    <div id="reader" class="w-full h-full"></div>
+                    <div id="placeholder-camara" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-gray-950">
+                        <div class="w-12 h-12 rounded-xl bg-[#0c1017] flex items-center justify-center border border-gray-900 text-gray-600 mb-2 font-sport text-lg">QR</div>
+                        <p class="text-xs text-gray-600">Lente de cámara apagado</p>
+                    </div>
+                </div>
+
+                <!-- Botonera de Control de Cámara -->
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                    <button onclick="activarCamaraDispositivo()" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold py-3 px-4 rounded-xl tracking-wider uppercase cursor-pointer transition-colors duration-200">
+                        Encender
+                    </button>
+                    <button onclick="apagarCamaraDispositivo()" class="bg-gray-900 hover:bg-gray-800 text-gray-400 text-xs font-bold py-3 px-4 rounded-xl border border-gray-800 cursor-pointer transition-colors duration-200">
+                        Apagar
+                    </button>
+                </div>
+            </div>
+
+            <!-- TABLA DE HISTORIAL DE ASISTENCIA DEL PERSONAL -->
+            <div class="bg-[#0c1017] border border-gray-900 rounded-2xl p-5 lg:col-span-2 shadow-xl flex flex-col">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
+                    <div>
+                        <h2 class="text-sm font-bold uppercase tracking-wider font-sport text-gray-300">⏱️ Reloj de Marcaciones (Hoy)</h2>
+                        <p class="text-xs text-gray-500">Últimos accesos detectados. Tardanza después de las 08:30 AM.</p>
+                    </div>
+                    <button onclick="registrarMarcacionManual()" class="bg-gray-900 border border-gray-800 hover:border-gray-700 text-gray-400 hover:text-gray-200 text-[11px] font-semibold py-1.5 px-3 rounded-lg transition-all cursor-pointer">
+                        + Registro Alterno
+                    </button>
+                </div>
+
+                <!-- Tabla Scrolleable de Asistencias -->
+                <div class="overflow-x-auto flex-1 max-h-[240px]">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-900 text-gray-500 font-semibold uppercase tracking-wider">
+                                <th class="pb-3 pl-2">Vendedor</th>
+                                <th class="pb-3">Cargo</th>
+                                <th class="pb-3">Hora de Evento</th>
+                                <th class="pb-3">Movimiento</th>
+                                <th class="pb-3 text-right pr-2">Condición</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaAsistencias" class="divide-y divide-gray-900/40">
+                            <!-- Inyección dinámica desde JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- MÓDULO CRUD CENTRAL: BASE DE DATOS DE CLIENTES CON COMPRAS -->
+        <section class="bg-[#0c1017] border border-gray-900 rounded-2xl p-5 shadow-xl" aria-label="Módulo de Clientes">
+            
+            <!-- Encabezado del Módulo y Buscador -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                <div>
+                    <h2 class="text-base font-bold uppercase tracking-wider font-sport">👥 Carteras de Clientes Registrados</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Listado maestro con rastreo de volumen de compras acumuladas.</p>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto items-stretch sm:items-center">
+                    <!-- Input de Búsqueda Reactivo en Tiempo Real -->
+                    <input type="text" id="busquedaInput" oninput="filtrarTablaClientes()" placeholder="Buscar por DNI/RUC o Apellidos..." class="bg-gray-950 border border-gray-800 rounded-xl px-4 py-2.5 text-xs focus:outline-none focus:border-orange-500 text-gray-200 placeholder-gray-600 sm:w-64 transition-colors">
+                    
+                    <button onclick="abrirModalFormularioCliente()" class="bg-white hover:bg-gray-100 text-black font-bold py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider transition-colors flex items-center justify-center gap-1 cursor-pointer">
+                        ➕ Registrar Cliente
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabla de Clientes con Scroll Horizontal Responsivo -->
+            <div class="overflow-x-auto rounded-xl border border-gray-900 bg-gray-950/40">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-gray-950 border-b border-gray-900 text-gray-400 font-sport text-xs uppercase tracking-wider">
+                            <th class="p-3.5 pl-4">Tipo / Identificación</th>
+                            <th class="p-3.5">Apellidos y Nombres</th>
+                            <th class="p-3.5">Razón Social / Empresa</th>
+                            <th class="p-3.5">Teléfono Móvil</th>
+                            <th class="p-3.5 text-center text-orange-500">🛒 Compras</th> <!-- Columna Solicitada -->
+                            <th class="p-3.5 text-center pr-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaClientesBody" class="text-xs text-gray-300 divide-y divide-gray-900/50">
+                        <!-- Inyección de los 100 registros precargados -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Barra de Estado Inferior -->
+            <div class="mt-4 flex justify-between items-center text-[10px] text-gray-500 uppercase tracking-widest px-1 font-semibold">
+                <div>Registros Actuales: <span id="contadorClientes" class="text-orange-500 font-bold">0</span></div>
+                <div>SNEAKER CORE DATA ENGINE</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- LOGICA SCRIPT AUTOMÁTICA -->
+    <script>
+        // ==========================================
+        // VARIABLES GLOBALES Y DATASET INICIAL
+        // ==========================================
+        let clientesData = [];
+        
+        // 1. Base oficial de todo el personal de trabajo con su ID de fotocheck QR
+        const staffTienda = {
+            "VEND01": { nombre: "Leo Messi", rol: "Especialista Pro Kicks" },
+            "VEND02": { nombre: "Anthony Edwards", rol: "Asesor Comercial" },
+            "VEND03": { nombre: "Zendaya Coleman", rol: "Visual Merchandiser" },
+            "VEND04": { nombre: "Álvaro Morata", rol: "Especialista de Ventas" },
+            "VEND05": { nombre: "Carlos Tévez", rol: "Supervisor de Tienda" },
+            "VEND06": { nombre: "Cristiano Ronaldo", rol: "Jefe de Almacén / Stock" },
+            "VEND07": { nombre: "Luka Dončić", rol: "Asesor de Calzado Running" },
+            "VEND08": { nombre: "Alexia Putellas", rol: "Cajera Principal" },
+            "VEND09": { nombre: "Jimmy Butler", rol: "Seguridad y Control" },
+            "VEND10": { nombre: "Aitana Bonmatí", rol: "Administradora de Tienda" }
+        };
+
+        // 2. Historial inicial en pantalla adaptado a la regla horaria
+        let historialAsistenciasData = [
+            { nombre: "Aitana Bonmatí", rol: "Administradora de Tienda", hora: "08:02:11", accion: "Entrada", estado: "A Tiempo" },
+            { nombre: "Cristiano Ronaldo", rol: "Jefe de Almacén / Stock", hora: "08:15:34", accion: "Entrada", estado: "A Tiempo" },
+            { nombre: "Alexia Putellas", rol: "Cajera Principal", hora: "08:24:05", accion: "Entrada", estado: "A Tiempo" },
+            { nombre: "Álvaro Morata", rol: "Especialista de Ventas", hora: "08:30:15", accion: "Entrada", estado: "A Tiempo" },
+            { nombre: "Leo Messi", rol: "Especialista Pro Kicks", hora: "08:45:12", accion: "Entrada", estado: "Tardanza" },
+            { nombre: "Carlos Tévez", rol: "Supervisor de Tienda", hora: "09:05:42", accion: "Entrada", estado: "Tardanza" },
+            { nombre: "Anthony Edwards", rol: "Asesor Comercial", hora: "09:12:18", accion: "Entrada", estado: "Tardanza" }
+        ];
+
+        let scannerQRInstance = null;
+
+        // ==========================================
+        // GENERACIÓN INTERNA DE LOS 100 REGISTROS CON COMPRAS
+        // ==========================================
+        function precargarCienClientes() {
+            const nombresM = ["Carlos Alberto", "Luis Fernando", "Jorge Luis", "Diego Alejandro", "Mateo Nicolás", "Sebastián Omar", "Gabriel Enrique", "Santiago José", "Matías Alonso", "Lucas Manuel", "Alejandro José", "Ricardo André", "Franco David", "Hugo Hernán", "Julio César", "Luis Miguel", "Néstor Iván", "Pablo Enrique", "Samuel David", "Víctor Manuel", "Adrián Felipe", "Christian Omar", "Eduardo José", "Gonzalo Raúl", "Iván Alberto", "Kevin Alexis", "Mauricio Andrés", "Oscar Alfredo", "Renzo Fabrizio", "Tomás Antonio", "Wilfredo León", "Yoel Stephano", "Alan Gabriel", "César Augusto", "Ernesto Javier", "Guillermo Kurt", "Juan Carlos", "Leonardo Fabio", "Roberto Carlos", "Sergio Antoni", "Walter Enrique", "Christian Paul", "Samuel Augusto", "Vladimir Ilich", "Xavier Andrés", "Zoilo Amador", "Arturo Rafael", "Daniel Stefano", "Fernando José"];
+            const nombresF = ["Ana Lucía", "María Fernanda", "Sofía Valentina", "Camila Belén", "Valeria Inés", "Daniela Paz", "Andrea Carolina", "Claudia Marcela", "Natalia Isabel", "Martina Elena", "Beatriz Elena", "Elena María", "Gabriela Inés", "Isabel Cristina", "Karen Paola", "Mónica Patricia", "Olga Beatriz", "Rosa María", "Teresa de Jesús", "Yolanda Inés", "Bianca Sofía", "Diana Carolina", "Fiorella Rossana", "Hilda Beatriz", "Jessica Paola", "Liliana Mercedes", "Nancy Elena", "Patricia Pilar", "Silvia Natalia", "Úrsula María", "Ximena Leticia", "Zoila Esperanza", "Brenda Viviana", "Doris Amelia", "Fatima del Rosario", "Irene Victoria", "Katia Rossana", "Martha Cecilia", "Paola Jimena", "Roxana María", "Tatiana Inés", "Virginia Elsa", "Rebeca Susana", "Úrsula Patricia", "Wendy Carol", "Yrma Yolanda", "Bertha Alicia", "Clotilde María", "Elsa Victoria", "Gloria Esther"];
+            const apellidosPool = ["Mendoza Ruiz", "Gómez Peralta", "Castro Villalobos", "Vega Palacios", "Espinoza Flores", "Ramírez Torres", "Chávez Morales", "Rojas Gutiérrez", "Castillo Delgado", "Salazar Herrera", "Paredes Nuñez", "Miranda Cruz", "Guerrero Soto", "Vargas Silva", "Benítez Ríos", "Fuentes Aguilar", "Campos Ortega", "Medina Franco", "Solís Cárdenas", "Peña Barrientos", "Luna Victoria", "Soto Mayor", "Pardo Figueroa", "Cisneros Diaz", "Olivares Vega", "Rivas Plata", "Palomino Rey", "Cáceres Alva", "Tello Rojas", "Bustamante Paz", "Zavala Costa", "Quiroz Ramos", "Farfán Merino", "Valdivia Flores", "Beltrán Sucre", "Quintana León", "Hurtado Prado", "Villanueva Gil", "Guevara Wong", "Zegarra Arce", "Alarcón Cruz", "Merino Reyna", "Pacheco Soria", "Lazarte Caro", "Arrieta Silva", "Barreda Tovar", "Calderón Rossel", "Delgado Vivanco", "Estrada Morales", "Falconi Ugarte", "Gutiérrez Pinto", "Huamán Quispe", "Illescas Rivas", "Jauregui Cordero", "Krasnov Silva", "Loayza Marín", "Málaga Tejada", "Navarro Neyra", "Ochoa Benavides", "Prado Pastor", "Quimper Ruíz", "Rivera Casos", "Sotomayor Alba", "Tacuri Mendoza", "Urbina Meléndez", "Valenzuela Polo", "Yáñez Arana", "Zamora Ferreyros", "Alva Centurión", "Barreto Wong", "Cáceres Bernal", "Dávila Cabanillas", "Echevarría Ramos", "Flores Arévalo", "Ganoza Temple", "Heredia Claux", "Izquierdo Vásquez", "Jochamowitz Vigil", "Kahn Marchena", "León Velarde", "Maúrtua Romero", "Nuñez del Prado", "Olórtegui Mariño", "Palacios Antón", "Quintana Rengifo", "Rodríguez Larraín", "Saavedra Novoa", "Tello Benavides", "Ugarte Morante", "Valdiviezo Chiroque", "Winston Churchill", "Yepes Cárdenas", "Zapata Corrales", "Albújar Batallanos", "Barriga Carpio", "Corrales Melgar", "Delgado Bedoya", "Escobedo Gámez", "Gamboa Gutiérrez", "Horna Torrico"];
+            const empresasSufijos = ["S.A.C.", "E.I.R.L.", "S.R.L.", "Sneakers Group", "Inversiones", "Kicks Import"];
+
+            for (let i = 0; i < 100; i++) {
+                let esPar = (i % 2 === 0);
+                let nombre = esPar ? nombresM[i % nombresM.length] : nombresF[i % nombresF.length];
+                let apellido = apellidosPool[i % apellidosPool.length];
+                let documento = esPar ? `20${450000000 + (i * 7235) % 500000000}` : `${42000000 + (i * 9164) % 35000000}`;
+                let razonSocial = esPar ? `Corporación ${apellido.split(' ')[0]} ${empresasSufijos[i % empresasSufijos.length]}` : `${nombre} ${apellido}`;
+                let telefono = `9${(11000000 + (i * 12345)) % 89000000}`;
+                
+                // Cantidad aleatoria de compras iniciales para simular un historial vivo
+                let compras = (i * 3 + 2) % 15 + 1; 
+
+                clientesData.push({ documento, nombres: nombre, apellidos: apellido, razonSocial, telefono, compras });
+            }
+        }
+
+        // ==========================================
+        // RENDERS DE VISTA DE TABLAS
+        // ==========================================
+        function renderizarTablaClientes(dataset = clientesData) {
+            const tbody = document.getElementById("tablaClientesBody");
+            tbody.innerHTML = "";
+            
+            if (dataset.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-600">No se encontraron clientes que coincidan con la búsqueda.</td></tr>`;
+                document.getElementById("contadorClientes").innerText = 0;
+                return;
+            }
+
+            dataset.forEach((cliente, index) => {
+                const esRuc = cliente.documento.length === 11;
+                tbody.innerHTML += `
+                    <tr class="hover:bg-gray-900/20 transition-colors border-b border-gray-900/40">
+                        <td class="p-3.5 font-mono font-semibold tracking-wide text-gray-200">
+                            <span class="px-2 py-0.5 rounded text-[9px] font-bold uppercase mr-2 ${esRuc ? 'bg-blue-950 text-blue-400 border border-blue-900' : 'bg-purple-950 text-purple-400 border border-purple-900'}">${esRuc ? 'RUC' : 'DNI'}</span>${cliente.documento}
+                        </td>
+                        <td class="p-3.5 font-bold text-white">${cliente.apellidos}, ${cliente.nombres}</td>
+                        <td class="p-3.5 text-gray-400 font-medium">${cliente.razonSocial}</td>
+                        <td class="p-3.5 font-mono text-gray-400">${cliente.telefono}</td>
+                        
+                        <!-- Columna de Compras Acumuladas Destacada -->
+                        <td class="p-3.5 text-center font-bold font-mono text-orange-400 text-sm bg-orange-500/5">
+                            ${cliente.compras} <span class="text-[10px] text-gray-600 font-sans font-normal">und.</span>
+                        </td>
+                        
+                        <td class="p-3.5 text-center pr-4">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="abrirModalFormularioCliente(${index})" class="bg-gray-900 hover:bg-gray-800 text-gray-300 py-1 px-2.5 rounded-lg text-xs font-semibold border border-gray-800 cursor-pointer transition-colors duration-150">Editar</button>
+                                <button onclick="eliminarClienteDeFila(${index})" class="bg-red-950/30 text-red-400 hover:bg-red-900/40 py-1 px-2.5 rounded-lg text-xs font-semibold border border-red-950 cursor-pointer transition-colors duration-150">Eliminar</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            document.getElementById("contadorClientes").innerText = dataset.length;
+        }
+
+        function renderizarTablaAsistencias() {
+            const tbody = document.getElementById("tablaAsistencias");
+            tbody.innerHTML = "";
+            
+            historialAsistenciasData.forEach(item => {
+                const esSalida = item.accion === "Salida";
+                const esTardanza = item.estado === "Tardanza";
+                
+                tbody.innerHTML += `
+                    <tr class="border-b border-gray-900/30">
+                        <td class="py-3 pl-2 font-bold text-white">${item.nombre}</td>
+                        <td class="py-3 text-gray-500 font-medium">${item.rol}</td>
+                        <td class="py-3 font-mono text-gray-400">${item.hora}</td>
+                        <td class="py-3">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${esSalida ? 'bg-zinc-900 text-zinc-400 border border-zinc-800' : 'bg-orange-950 text-orange-400 border border-orange-900/60'}">${item.accion}</span>
+                        </td>
+                        <td class="py-3 text-right pr-2">
+                            <span class="font-bold text-xs ${esTardanza ? 'text-red-400' : 'text-emerald-400'}">${item.estado}</span>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // ==========================================
+        // CONTROL INTERACTIVO DEL CRUD (FORMULARIOS)
+        // ==========================================
+        async function abrirModalFormularioCliente(index = null) {
+            const esEdicion = index !== null;
+            const cliente = esEdicion ? { ...clientesData[index] } : { documento:'', nombres:'', apellidos:'', razonSocial:'', telefono:'', compras: 1 };
+
+            const { value: formValues } = await Swal.fire({
+                title: esEdicion ? '✏️ MODIFICAR DATOS DEL CLIENTE' : '➕ REGISTRAR NUEVO CLIENTE',
+                background: '#0c1017',
+                color: '#f3f4f6',
+                confirmButtonColor: '#ff5a00',
+                cancelButtonColor: '#1f2937',
+                confirmButtonText: esEdicion ? 'Guardar Cambios' : 'Registrar',
+                cancelButtonText: 'Cancelar',
+                showCancelButton: true,
+                focusConfirm: false,
+                customClass: {
+                    popup: 'border border-gray-800 rounded-2xl shadow-2xl',
+                    title: 'font-sport tracking-wide text-sm font-bold border-b border-gray-900 pb-3'
+                },
+                html: `
+                    <div class="text-left space-y-4 font-sans px-1 mt-3">
+                        <div>
+                            <label class="block text-[10px] uppercase text-gray-500 font-bold tracking-wider mb-1">Documento de Identificación (DNI / RUC)</label>
+                            <input id="swal-doc" type="number" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-xs focus:outline-none focus:border-orange-500 text-white font-mono" placeholder="DNI u 11 dígitos para RUC" value="${cliente.documento}" ${esEdicion ? 'disabled style="opacity: 0.4; cursor: not-allowed;"' : ''}>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] uppercase text-gray-500 font-bold tracking-wider mb-1">Nombres</label>
+                                <input id="swal-nom" type="text" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-xs text-white" value="${cliente.nombres}">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] uppercase text-gray-500 font-bold tracking-wider mb-1">Apellidos</label>
+                                <input id="swal-ape" type="text" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-xs text-white" value="${cliente.apellidos}">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase text-gray-500 font-bold tracking-wider mb-1">Razón Social o Nombre Comercial</label>
+                            <input id="swal-raz" type="text" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-xs text-white" value="${cliente.razonSocial}">
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="col-span-2">
+                                <label class="block text-[10px] uppercase text-gray-500 font-bold tracking-wider mb-1">Número de Teléfono</label>
+                                <input id="swal-tel" type="tel" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 text-xs text-white font-mono" value="${cliente.telefono}">
+                            </div>
+                            <!-- Control del volumen de compras integrado en el formulario -->
+                            <div>
+                                <label class="block text-[10px] uppercase text-orange-500 font-bold tracking-wider mb-1">Compras</label>
+                                <input id="swal-com" type="number" min="0" class="w-full bg-gray-950 border border-orange-900/40 rounded-xl p-3 text-xs text-orange-400 font-bold font-mono text-center focus:outline-none focus:border-orange-500" value="${cliente.compras}">
+                            </div>
+                        </div>
+                    </div>
+                `,
+                preConfirm: () => {
+                    const documento = document.getElementById('swal-doc').value.trim();
+                    const nombres = document.getElementById('swal-nom').value.trim();
+                    const apellidos = document.getElementById('swal-ape').value.trim();
+                    const razonSocial = document.getElementById('swal-raz').value.trim();
+                    const telefono = document.getElementById('swal-tel').value.trim();
+                    const compras = parseInt(document.getElementById('swal-com').value) || 0;
+
+                    if (!documento || !nombres || !apellidos || !razonSocial || !telefono) {
+                        Swal.showValidationMessage('Todos los campos del formulario de cliente son obligatorios.');
+                        return false;
+                    }
+                    if (documento.length !== 8 && documento.length !== 11) {
+                        Swal.showValidationMessage('La longitud debe ser de 8 dígitos (DNI) u 11 dígitos (RUC).');
+                        return false;
+                    }
+                    return { documento, nombres, apellidos, razonSocial, telefono, compras };
+                }
+            });
+
+            if (formValues) {
+                if (esEdicion) {
+                    clientesData[index] = formValues;
+                    Swal.fire({ icon: 'success', title: 'Actualizado', text: 'Los datos y volumen de compras se guardaron.', background: '#0c1017', color: '#fff', confirmButtonColor: '#ff5a00' });
+                } else {
+                    if (clientesData.some(c => c.documento === formValues.documento)) {
+                        Swal.fire({ icon: 'error', title: 'Duplicado', text: 'Este número de DNI/RUC ya se encuentra registrado.', background: '#0c1017', color: '#fff' });
+                        return;
+                    }
+                    clientesData.unshift(formValues);
+                    Swal.fire({ icon: 'success', title: 'Guardado', text: 'Cliente agregado con éxito.', background: '#0c1017', color: '#fff' });
+                }
+                document.getElementById("busquedaInput").value = "";
+                renderizarTablaClientes();
+            }
+        }
+
+        function eliminarClienteDeFila(index) {
+            const cliente = clientesData[index];
+            Swal.fire({
+                title: '¿ELIMINAR REGISTRO?',
+                text: `Esta acción borrará de forma irreversible a ${cliente.apellidos}, ${cliente.nombres}.`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#1f2937',
+                confirmButtonText: 'Confirmar',
+                background: '#0c1017', color: '#f3f4f6'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    clientesData.splice(index, 1);
+                    renderizarTablaClientes();
+                }
+            });
+        }
+
+        function filtrarTablaClientes() {
+            const query = document.getElementById("busquedaInput").value.toLowerCase().trim();
+            const registrosFiltrados = clientesData.filter(c => 
+                c.documento.includes(query) || 
+                c.apellidos.toLowerCase().includes(query) ||
+                c.razonSocial.toLowerCase().includes(query)
+            );
+            renderizarTablaClientes(registrosFiltrados);
+        }
+
+        // ==========================================
+        // CONTROL ASISTENCIA DISPOSITIVO MÓVIL (QR)
+        // ==========================================
+        function registrarMarcacionPorCodigoQR(codigoTexto) {
+            let empleado = staffTienda[codigoTexto.trim().toUpperCase()] || { 
+                nombre: `Personal Externo (ID: ${codigoTexto.trim()})`, 
+                rol: "Promotor de Marca" 
+            };
+
+            const timestamp = new Date();
+            const horaActualStr = timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            const registroPrevio = historialAsistenciasData.some(h => h.nombre === empleado.nombre && h.accion === "Entrada");
+            const tipoAccion = registroPrevio ? "Salida" : "Entrada";
+            
+            // REGLA HORARIA AJUSTADA: Entrada permitida hasta las 8:30 AM. Pasado el minuto se considera tardanza.
+            let estadoAsistencia = "A Tiempo";
+            
+            if (tipoAccion === "Entrada") {
+                const hora = timestamp.getHours();
+                const minutos = timestamp.getMinutes();
+                
+                if ((hora === 8 && minutos > 30) || hora > 8) {
+                    estadoAsistencia = "Tardanza";
+                }
+            } else if (tipoAccion === "Salida") {
+                estadoAsistencia = "Completado";
+            }
+
+            historialAsistenciasData.unshift({
+                nombre: empleado.nombre,
+                rol: empleado.rol,
+                hora: horaActualStr,
+                accion: tipoAccion,
+                estado: estadoAsistencia
+            });
+
+            renderizarTablaAsistencias();
+            
+            Swal.fire({
+                icon: estadoAsistencia === "Tardanza" ? 'warning' : 'success',
+                title: estadoAsistencia === "Tardanza" ? '⚠️ TARDANZA REGISTRADA' : '⚡ ACCESO CONCEDIDO',
+                text: `${empleado.nombre} marcó ${tipoAccion} a las ${horaActualStr} (${estadoAsistencia}).`,
+                background: '#0c1017', color: '#fff', timer: 3000, showConfirmButton: false
+            });
+        }
+
+        function activarCamaraDispositivo() {
+            document.getElementById("placeholder-camara").classList.add("hidden");
+            apagarCamaraDispositivo();
+
+            scannerQRInstance = new Html5Qrcode("reader");
+            scannerQRInstance.start(
+                { facingMode: "environment" }, 
+                { fps: 15, qrbox: { width: 180, height: 180 } },
+                (decodedText) => {
+                    registrarMarcacionPorCodigoQR(decodedText);
+                    apagarCamaraDispositivo();
+                },
+                (error) => {}
+            ).catch(err => {
+                document.getElementById("placeholder-camara").classList.remove("hidden");
+                Swal.fire({ icon: 'error', title: 'Acceso Denegado', text: 'Se necesitan permisos de cámara.', background: '#0c1017', color: '#fff' });
+            });
+        }
+
+        function apagarCamaraDispositivo() {
+            if (scannerQRInstance && scannerQRInstance.isScanning) {
+                scannerQRInstance.stop().then(() => {
+                    document.getElementById("reader").innerHTML = "";
+                    document.getElementById("placeholder-camara").classList.remove("hidden");
+                });
+            }
+        }
+
+        async function registrarMarcacionManual() {
+            const { value: formValues } = await Swal.fire({
+                title: 'REGISTRO DE MARCA ALTERNA',
+                background: '#0c1017', color: '#f3f4f6', confirmButtonColor: '#ff5a00',
+                html: `
+                    <div class="text-left space-y-3 px-1 text-xs">
+                        <input id="man-nom" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-white" placeholder="Nombre">
+                        <input id="man-rol" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-white" placeholder="Cargo">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="man-acc" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-white"><option value="Entrada">Entrada</option><option value="Salida">Salida</option></select>
+                            <select id="man-est" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-white"><option value="A Tiempo">A Tiempo</option><option value="Tardanza">Tardanza</option></select>
+                        </div>
+                    </div>`,
+                preConfirm: () => {
+                    const nombre = document.getElementById('man-nom').value.trim();
+                    const rol = document.getElementById('man-rol').value.trim();
+                    if(!nombre || !rol) return false;
+                    return { nombre, rol, hora: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}), accion: document.getElementById('man-acc').value, estado: document.getElementById('man-est').value };
+                }
+            });
+            if (formValues) { historialAsistenciasData.unshift(formValues); renderizarTablaAsistencias(); }
+        }
+
+        function descargarBackupJSON() {
+            const backupEstructurado = {
+                identificadorTienda: "SNEAKER-CORE-MASTER",
+                fechaExportacion: new Date().toISOString(),
+                baseDeDatosClientes: clientesData,
+                logsDeAsistencias: historialAsistenciasData
+            };
+            const blobData = new Blob([JSON.stringify(backupEstructurado, null, 4)], { type: 'application/json;charset=utf-8;' });
+            const blobUrl = URL.createObjectURL(blobData);
+            const enlaceDescarga = document.createElement("a");
+            enlaceDescarga.setAttribute("href", blobUrl);
+            enlaceDescarga.setAttribute("download", `backup_completo_tienda.json`);
+            enlaceDescarga.click();
+        }
+
+        window.onload = () => {
+            precargarCienClientes();
+            renderizarTablaClientes();
+            renderizarTablaAsistencias();
+        };
+    </script>
+</body>
+</html>
